@@ -1,27 +1,32 @@
-"""bazelbuild/rules_rust - bzlmod example"""
+"""oxc_dts_emit - Bazel module definition"""
 
 module(
     name = "oxc_dts_emit",
     version = "0.0.0",
 )
 
-bazel_dep(name = "platforms", version = "0.0.11")
-bazel_dep(name = "bazel_skylib", version = "1.7.1")
-bazel_dep(name = "aspect_bazel_lib", version = "2.9.4")
-bazel_dep(name = "aspect_rules_lint", version = "1.0.7")
-bazel_dep(name = "buildifier_prebuilt", version = "7.3.1")
-bazel_dep(name = "rules_multitool", version = "1.0.0")
+bazel_dep(name = "platforms", version = "1.1.0")
+bazel_dep(name = "bazel_skylib", version = "1.9.2")
+bazel_dep(name = "bazel_lib", version = "3.9.0")
+
+bazel_dep(name = "aspect_rules_lint", version = "2.9.1", dev_dependency = True)
+
+# Bump transitive rules_buf to a Bazel 9 compatible version (rules_go >= 0.59.0).
+# aspect_rules_lint 2.9.1 declares rules_buf 0.5.2, which pulls rules_go 0.42.0.
+bazel_dep(name = "rules_buf", version = "0.6.1", dev_dependency = True, repo_name = None)
+bazel_dep(name = "buildifier_prebuilt", version = "10.3.0.2", dev_dependency = True)
+bazel_dep(name = "rules_multitool", version = "1.11.1", dev_dependency = True)
+
+bazel_dep(name = "rules_rust", version = "0.76.2")
 
 multitool = use_extension("@rules_multitool//multitool:extension.bzl", "multitool")
 multitool.hub(lockfile = "//tools:multitool.lock.json")
 use_repo(multitool, "multitool")
 
-bazel_dep(name = "rules_rust", version = "0.57.1")
-
 rust = use_extension("@rules_rust//rust:extensions.bzl", "rust")
 rust.toolchain(
     edition = "2024",
-    versions = ["1.85.0"],
+    versions = ["1.100.1"],
 )
 use_repo(rust, "rust_toolchains")
 
