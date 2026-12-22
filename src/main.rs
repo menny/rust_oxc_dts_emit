@@ -18,15 +18,15 @@ fn _emit_dts(
         for error in ret.errors {
             error_messages.push_str(&error.with_source_code(contents.to_owned()).to_string());
         }
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::Other,
-            error_messages,
-        ));
+        return Err(std::io::Error::other(error_messages));
     }
 
-    let id_ret = IsolatedDeclarations::new(allocator, IsolatedDeclarationsOptions {
-        strip_internal: true,
-    })
+    let id_ret = IsolatedDeclarations::new(
+        allocator,
+        IsolatedDeclarationsOptions {
+            strip_internal: true,
+        },
+    )
     .build(&ret.program);
     let dts_content = CodeGenerator::new().build(&id_ret.program).code;
 
@@ -35,10 +35,7 @@ fn _emit_dts(
         for error in id_ret.errors {
             error_messages.push_str(&error.with_source_code(contents.to_owned()).to_string());
         }
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::Other,
-            error_messages,
-        ));
+        return Err(std::io::Error::other(error_messages));
     }
 
     Ok(dts_content)

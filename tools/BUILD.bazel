@@ -18,21 +18,10 @@ native_binary(
     ],
 )
 
-native_binary(
-    name = "rustfmt_runner",
-    src = "@rules_rust//:rustfmt",
-    args = [
-        "--all",
-    ],
-    data = [
-        "//:gitignore",
-    ],
-)
-
 # `run`ing this target will format the entire repo
 format_multirun(
     name = "format",
-    rust = ":rustfmt_runner",
+    rust = "@rules_rust//tools/upstream_wrapper:rustfmt",
     starlark = "@buildifier_prebuilt//:buildifier",
     yaml = ":yamlfmt_runner",
 )

@@ -1,31 +1,78 @@
-"""bazelbuild/rules_rust - bzlmod example"""
+"""oxc_dts_emit - Bazel module definition"""
 
 module(
     name = "oxc_dts_emit",
     version = "0.0.0",
 )
 
-bazel_dep(name = "platforms", version = "0.0.11")
-bazel_dep(name = "bazel_skylib", version = "1.7.1")
-bazel_dep(name = "aspect_bazel_lib", version = "2.9.4")
-bazel_dep(name = "aspect_rules_lint", version = "1.0.7")
-bazel_dep(name = "buildifier_prebuilt", version = "7.3.1")
-bazel_dep(name = "rules_multitool", version = "1.0.0")
+bazel_dep(name = "platforms", version = "1.1.0")
+bazel_dep(name = "bazel_skylib", version = "1.9.2")
+bazel_dep(name = "bazel_lib", version = "3.9.0")
+
+bazel_dep(name = "aspect_rules_lint", version = "2.9.1", dev_dependency = True)
+
+# Bump transitive rules_buf to a Bazel 9 compatible version (rules_go >= 0.59.0).
+# aspect_rules_lint 2.9.1 declares rules_buf 0.5.2, which pulls rules_go 0.42.0.
+bazel_dep(name = "rules_buf", version = "0.6.1", dev_dependency = True, repo_name = None)
+bazel_dep(name = "buildifier_prebuilt", version = "10.3.0.2", dev_dependency = True)
+bazel_dep(name = "rules_multitool", version = "1.11.1", dev_dependency = True)
+
+bazel_dep(name = "rules_rust", version = "0.76.2")
 
 multitool = use_extension("@rules_multitool//multitool:extension.bzl", "multitool")
 multitool.hub(lockfile = "//tools:multitool.lock.json")
 use_repo(multitool, "multitool")
 
-bazel_dep(name = "rules_rust", version = "0.57.1")
+RUST_VERSION = "1.100.1"
+
+RUST_EDITION = "2024"
 
 rust = use_extension("@rules_rust//rust:extensions.bzl", "rust")
+rust.repository_set(
+    name = "rust_musl_linux_x86_64",
+    edition = RUST_EDITION,
+    exec_compatible_with = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+    ],
+    exec_triple = "x86_64-unknown-linux-gnu",
+    target_compatible_with = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+        "//:musl",
+    ],
+    target_triple = "x86_64-unknown-linux-musl",
+    versions = [RUST_VERSION],
+)
+rust.repository_set(
+    name = "rust_musl_linux_aarch64",
+    edition = RUST_EDITION,
+    exec_compatible_with = [
+        "@platforms//os:linux",
+        "@platforms//cpu:arm64",
+    ],
+    exec_triple = "aarch64-unknown-linux-gnu",
+    target_compatible_with = [
+        "@platforms//os:linux",
+        "@platforms//cpu:arm64",
+        "//:musl",
+    ],
+    target_triple = "aarch64-unknown-linux-musl",
+    versions = [RUST_VERSION],
+)
 rust.toolchain(
-    edition = "2024",
-    versions = ["1.85.0"],
+    edition = RUST_EDITION,
+    versions = [RUST_VERSION],
 )
 use_repo(rust, "rust_toolchains")
 
-register_toolchains("@rust_toolchains//:all")
+# Register musl Rust toolchains before @rust_toolchains//:all so they take
+# priority over the gnu toolchains when targeting //:musl.
+register_toolchains(
+    "@rust_toolchains//:rust_musl_linux_x86_64__x86_64-unknown-linux-musl__stable",
+    "@rust_toolchains//:rust_musl_linux_aarch64__aarch64-unknown-linux-musl__stable",
+    "@rust_toolchains//:all",
+)
 
 crate = use_extension(
     "@rules_rust//crate_universe:extensions.bzl",
