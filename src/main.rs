@@ -2,7 +2,7 @@ use std::error::Error;
 use std::{env, path::Path};
 
 use oxc::allocator::Allocator;
-use oxc::codegen::CodeGenerator;
+use oxc::codegen::Codegen;
 use oxc::isolated_declarations::{IsolatedDeclarations, IsolatedDeclarationsOptions};
 use oxc::parser::Parser;
 use oxc::span::SourceType;
@@ -13,9 +13,9 @@ fn _emit_dts(
     source_type: SourceType,
 ) -> Result<String, std::io::Error> {
     let ret = Parser::new(allocator, contents, source_type).parse();
-    if !ret.errors.is_empty() {
+    if !ret.diagnostics.is_empty() {
         let mut error_messages = String::new();
-        for error in ret.errors {
+        for error in ret.diagnostics {
             error_messages.push_str(&error.with_source_code(contents.to_owned()).to_string());
         }
         return Err(std::io::Error::other(error_messages));
@@ -28,11 +28,11 @@ fn _emit_dts(
         },
     )
     .build(&ret.program);
-    let dts_content = CodeGenerator::new().build(&id_ret.program).code;
+    let dts_content = Codegen::new().build(&id_ret.program).code;
 
-    if !id_ret.errors.is_empty() {
+    if !id_ret.diagnostics.is_empty() {
         let mut error_messages = String::new();
-        for error in id_ret.errors {
+        for error in id_ret.diagnostics {
             error_messages.push_str(&error.with_source_code(contents.to_owned()).to_string());
         }
         return Err(std::io::Error::other(error_messages));
