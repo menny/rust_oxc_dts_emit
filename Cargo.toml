@@ -5,4 +5,4 @@ edition = "2024"
 publish = false
 
 [dependencies]
-oxc = { version = "0.52.0", features = ["isolated_declarations", "codegen"] }
+oxc = { version = "0.164.0", features = ["isolated_declarations", "codegen"] }
