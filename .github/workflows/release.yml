@@ -8,20 +8,20 @@ jobs:
   build_release_binaries:
     strategy:
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-13, macos-15]
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15]
         include:
           - os: ubuntu-24.04
             artifact_postfix: linux_x86
           - os: ubuntu-24.04-arm
             artifact_postfix: linux_arm64
-          - os: macos-13
+          - os: macos-15-intel
             artifact_postfix: macos_x86
           - os: macos-15
             artifact_postfix: macos_arm64
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4.2.2
-      - uses: bazel-contrib/setup-bazel@0.9.1
+      - uses: actions/checkout@v7.0.1
+      - uses: bazel-contrib/setup-bazel@0.19.2
         with:
           bazelisk-cache: true
           disk-cache: ${{ github.workflow }}_${{ matrix.artifact_postfix }}_${{ hashFiles('.bazelversion') }}
@@ -31,7 +31,7 @@ jobs:
       - name: make executable, readable, and writable
         run: chmod 755 bazel-bin/oxc_dts_emit
       - name: store binary
-        uses: actions/upload-artifact@v4.6.0
+        uses: actions/upload-artifact@v7.0.2
         with:
           path: bazel-bin/oxc_dts_emit
           name: oxc_dts_emit_${{ matrix.artifact_postfix }}
@@ -43,7 +43,7 @@ jobs:
       contents: write
     steps:
       - name: Download all artifacts
-        uses: actions/download-artifact@v4.1.8
+        uses: actions/download-artifact@v8.0.2
         with:
           path: ./artifacts
       - name: pack artifacts to os/arch archives
@@ -68,7 +68,7 @@ jobs:
           sha256sum artifacts/oxc_dts_emit_macos_x86.tar.gz >> artifacts/body.txt
           echo "\`\`\`" >> artifacts/body.txt
       - name: Release
-        uses: softprops/action-gh-release@v2.2.1
+        uses: softprops/action-gh-release@v3.1.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           make_latest: true
