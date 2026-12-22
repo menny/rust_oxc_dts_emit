@@ -8,7 +8,7 @@ jobs:
   build_release_binaries:
     strategy:
       matrix:
-        os: [ubuntu-26.04, ubuntu-26.04-arm, macos-26]
+        os: [ubuntu-26.04, ubuntu-26.04-arm, macos-15]
         include:
           - os: ubuntu-26.04
             artifact_postfix: linux_x86
@@ -16,7 +16,7 @@ jobs:
           - os: ubuntu-26.04-arm
             artifact_postfix: linux_arm64
             bazel_flags: --platforms=//:linux_arm64_musl
-          - os: macos-26
+          - os: macos-15
             artifact_postfix: macos_arm64
             bazel_flags: ""
     runs-on: ${{ matrix.os }}
