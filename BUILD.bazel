@@ -21,6 +21,9 @@ config_setting(
     },
 )
 
+# @platforms defines OS and CPU constraints, but not the C library (glibc vs musl).
+# This local constraint marks the musl release platforms so Bazel selects the
+# musl Rust toolchain from MODULE.bazel instead of the default gnu toolchain.
 constraint_setting(
     name = "libc",
 )
