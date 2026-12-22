@@ -11,6 +11,43 @@ config_setting(
     },
 )
 
+config_setting(
+    name = "release_linux",
+    constraint_values = [
+        "@platforms//os:linux",
+    ],
+    values = {
+        "compilation_mode": "opt",
+    },
+)
+
+constraint_setting(
+    name = "libc",
+)
+
+constraint_value(
+    name = "musl",
+    constraint_setting = ":libc",
+)
+
+platform(
+    name = "linux_x86_64_musl",
+    constraint_values = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+        "//:musl",
+    ],
+)
+
+platform(
+    name = "linux_arm64_musl",
+    constraint_values = [
+        "@platforms//os:linux",
+        "@platforms//cpu:arm64",
+        "//:musl",
+    ],
+)
+
 rust_binary(
     name = "oxc_dts_emit",
     srcs = ["src/main.rs"],
@@ -20,11 +57,15 @@ rust_binary(
             "-Cpanic=abort",
             "-Copt-level=3",
             "-Cstrip=symbols",
-            "-Ctarget-feature=+crt-static",
         ],
         "//conditions:default": [
             "-Copt-level=0",
         ],
+    }) + select({
+        "//:release_linux": [
+            "-Ctarget-feature=+crt-static",
+        ],
+        "//conditions:default": [],
     }),
     deps = ["@crates//:oxc"],
 )

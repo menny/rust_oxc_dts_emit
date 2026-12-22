@@ -1255,7 +1255,43 @@
       }
     },
     "@@rules_rust+//rust:extensions.bzl%rust": {
-      "channel_manifests": {}
+      "channel_manifests": {
+        "1.100.1": {
+          "sha256s": {
+            "cargo-1.100.1-aarch64-unknown-linux-musl.tar.xz": "cbafeb3969e4a2de9ed81bcbca267f5a4a52b104410cf4fff074abcc2e471a44",
+            "cargo-1.100.1-x86_64-unknown-linux-musl.tar.xz": "251a031c09809386cf277b11d496006e661c438c2345f8663e17739b5c95966f",
+            "clippy-1.100.1-aarch64-unknown-linux-musl.tar.xz": "40ed91776077fb88200f000efc92438873f3889de8fd34b5395bac86dea782ec",
+            "clippy-1.100.1-x86_64-unknown-linux-musl.tar.xz": "fe21370eb3af36e1113035e2513a98b29cbcf1b6f1995ba2c019a5d850411b47",
+            "llvm-bitcode-linker-1.100.1-aarch64-unknown-linux-musl.tar.xz": "98fbd7c5bdbaf648159a9a9ac568cf4a3c2dbd0f5541d95d9359804b30cd5f8c",
+            "llvm-bitcode-linker-1.100.1-x86_64-unknown-linux-musl.tar.xz": "b4712b1a7340c9f71e665748f553b50c0510b2698f09ee79ee0be8d856f66f2b",
+            "llvm-tools-1.100.1-aarch64-unknown-linux-musl.tar.xz": "ca30ebcffdf8cf258e958182c321c3c9f29492eef653cbd94e4de74aad786c8b",
+            "llvm-tools-1.100.1-x86_64-unknown-linux-musl.tar.xz": "9391d1e9d51ff0608d4d598cc560bb2b91ef1e3f3ed4d7d51a9729037ab6d4c3",
+            "rust-1.100.1-aarch64-unknown-linux-musl.tar.xz": "10afd714464f6d80c5bafb3e2fb18baffb5bfbf49735956d4d6e1114436a9659",
+            "rust-1.100.1-x86_64-unknown-linux-musl.tar.xz": "cbc3c78ee08680fd0132d1cee0554e89a8f0160ca10a264c5286317538087029",
+            "rust-analysis-1.100.1-aarch64-unknown-linux-musl.tar.xz": "73dd2d613e5e4be79a7d65e20c26475591ddd5b6dbb65e8526b76856b1988d2a",
+            "rust-analysis-1.100.1-x86_64-unknown-linux-musl.tar.xz": "fbb2ff8e37961692d574800bb7b1e0092f1ae4c5da0fdd565a06331d686aa498",
+            "rust-analyzer-1.100.1-aarch64-unknown-linux-musl.tar.xz": "4f5eb0b53a31fcf1922084082565299a321ea8b5fcb51bd5e88f3ae2596cdf63",
+            "rust-analyzer-1.100.1-x86_64-unknown-linux-musl.tar.xz": "942b23dae653ca1d499d819627ab6ba3ef924ab9880aab1db4e6db5da1e234c8",
+            "rust-docs-1.100.1-aarch64-unknown-linux-gnu.tar.xz": "9d1e23b30a151a9d7f00016ee1df0bfec5315d5804b5dd6adefa4c0a34e6c52b",
+            "rust-docs-1.100.1-x86_64-unknown-linux-musl.tar.xz": "226879c106193b3548d74daa0e025a6148f535966ee476986a0fed9f3a27eae0",
+            "rust-src-1.100.1.tar.xz": "7fa2b6310c255785f6567c5745b38a7c75070703f777d0c8c53a867019b31128",
+            "rust-std-1.100.1-aarch64-unknown-linux-musl.tar.xz": "af15016b12ee0e63c54c6142c4dd141a6cdbd98cba2ccecbc1e1ab22eadc7353",
+            "rust-std-1.100.1-x86_64-unknown-linux-musl.tar.xz": "077a34ee391534782ff4b33e7d47f9517f694b92ae7c60e2a8526cce043da8ad",
+            "rustc-1.100.1-aarch64-unknown-linux-musl.tar.xz": "eeda24a5c2077d3e9377ee223ac93810d1fe27e5b8e6b6e3475a4158dfa709d4",
+            "rustc-1.100.1-x86_64-unknown-linux-musl.tar.xz": "9fd334daa13e6c7a12ca0dd7ebeb5a10a4001c0969ce82be01cbc46de8d834f1",
+            "rustc-dev-1.100.1-aarch64-unknown-linux-musl.tar.xz": "a47e3c47d4f36031871a14765d5f838df51b84a6f35f30b23bd4b0d98ff2cea9",
+            "rustc-dev-1.100.1-x86_64-unknown-linux-musl.tar.xz": "f45092716a57168af5f97c9b17ed3259e2d70e3569410947f2089ffb39611ff6",
+            "rustc-docs-1.100.1-aarch64-unknown-linux-gnu.tar.xz": "0e9898958c7e3e75b7784ebb4c42049c5ab242438357c8c94476610f2077342c",
+            "rustc-docs-1.100.1-x86_64-unknown-linux-gnu.tar.xz": "24d1fadd5ca24ef9c43e0b697e267ce3f4f836d53d21fff981d44ad8b22c505a",
+            "rustfmt-1.100.1-aarch64-unknown-linux-musl.tar.xz": "7c1d0eae74b2680bb40078d194829a6330d99d10c636f9f49bebbba9220bafdd",
+            "rustfmt-1.100.1-x86_64-unknown-linux-musl.tar.xz": "ca5c8892d0c948ceb9a2a6a120358affe6893ddaa873f0769f74ea47a94a5942"
+          },
+          "targets": [
+            "aarch64-unknown-linux-musl",
+            "x86_64-unknown-linux-musl"
+          ]
+        }
+      }
     },
     "@@rules_rust+//rust:extensions.bzl%rust_host_tools": {
       "channel_manifests": {}
