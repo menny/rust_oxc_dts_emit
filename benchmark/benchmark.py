@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import shutil
 import statistics
 import subprocess
@@ -13,6 +14,25 @@ from pathlib import Path
 
 FILE_COUNTS = (1, 5, 15, 50)
 ITERATIONS = 20
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Benchmark d.ts emission with oxc_dts_emit."
+    )
+    parser.add_argument(
+        "--binary",
+        type=Path,
+        default=None,
+        help="Path to an already-built oxc_dts_emit binary (skips the Bazel build).",
+    )
+    parser.add_argument(
+        "--format",
+        choices=("text", "markdown"),
+        default="text",
+        help="Output format for the results table.",
+    )
+    return parser.parse_args()
 
 
 def find_bazel() -> str:
@@ -84,6 +104,7 @@ def run_benchmark(
 
 
 def main() -> int:
+    args = parse_args()
     bench_dir = Path(__file__).resolve().parent
     repo_root = bench_dir.parent
     src_dir = bench_dir / "src"
@@ -96,14 +117,14 @@ def main() -> int:
             f"found {len(ts_files)}."
         )
 
-    binary = build_binary(repo_root)
-    print(f"Running {ITERATIONS} iterations per benchmark using {binary}\n", flush=True)
+    if args.binary is not None:
+        binary = args.binary.resolve()
+        if not binary.exists():
+            raise FileNotFoundError(f"Binary not found at {binary}")
+    else:
+        binary = build_binary(repo_root)
 
-    header = f"{'Files':>7} | {'Min (ms)':>10} | {'Max (ms)':>10} | {'Mean (ms)':>10}"
-    separator = f"{'-' * 7}-+-{'-' * 10}-+-{'-' * 10}-+-{'-' * 10}"
-    print(header)
-    print(separator)
-
+    results: list[tuple[int, float, float, float]] = []
     with tempfile.TemporaryDirectory(prefix="oxc_dts_emit_bench_") as tmp_dir:
         base_out = Path(tmp_dir)
         for count in FILE_COUNTS:
@@ -111,6 +132,18 @@ def main() -> int:
             out_dir = base_out / f"n_{count}"
             out_dir.mkdir(parents=True, exist_ok=True)
             min_ms, max_ms, mean_ms = run_benchmark(binary, selected, out_dir, ITERATIONS)
+            results.append((count, min_ms, max_ms, mean_ms))
+
+    if args.format == "markdown":
+        print("| Files | Min (ms) | Max (ms) | Mean (ms) |")
+        print("| ---: | ---: | ---: | ---: |")
+        for count, min_ms, max_ms, mean_ms in results:
+            print(f"| {count} | {min_ms:.3f} | {max_ms:.3f} | {mean_ms:.3f} |")
+    else:
+        print(f"Running {ITERATIONS} iterations per benchmark using {binary}\n")
+        print(f"{'Files':>7} | {'Min (ms)':>10} | {'Max (ms)':>10} | {'Mean (ms)':>10}")
+        print(f"{'-' * 7}-+-{'-' * 10}-+-{'-' * 10}-+-{'-' * 10}")
+        for count, min_ms, max_ms, mean_ms in results:
             print(f"{count:>7} | {min_ms:>10.3f} | {max_ms:>10.3f} | {mean_ms:>10.3f}")
 
     return 0
