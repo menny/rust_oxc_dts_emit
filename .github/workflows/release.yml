@@ -8,16 +8,17 @@ jobs:
   build_release_binaries:
     strategy:
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15]
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
         include:
           - os: ubuntu-24.04
             artifact_postfix: linux_x86
+            bazel_flags: --platforms=//:linux_x86_64_musl
           - os: ubuntu-24.04-arm
             artifact_postfix: linux_arm64
-          - os: macos-15-intel
-            artifact_postfix: macos_x86
+            bazel_flags: --platforms=//:linux_arm64_musl
           - os: macos-15
             artifact_postfix: macos_arm64
+            bazel_flags: ""
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7.0.1
@@ -27,9 +28,19 @@ jobs:
           disk-cache: ${{ github.workflow }}_${{ matrix.artifact_postfix }}_${{ hashFiles('.bazelversion') }}
           repository-cache: true
       - name: build release
-        run: bazel build --config opt //:oxc_dts_emit
+        run: bazel build --config opt ${{ matrix.bazel_flags }} //:oxc_dts_emit
       - name: make executable, readable, and writable
         run: chmod 755 bazel-bin/oxc_dts_emit
+      - name: smoke test binary
+        run: |
+          file bazel-bin/oxc_dts_emit
+          if [[ "${{ runner.os }}" == "Linux" ]]; then
+            ! ldd bazel-bin/oxc_dts_emit | grep -q 'libc\.so'
+          fi
+          printf 'export const greeting: string = "hello";\n' > "${RUNNER_TEMP}/smoke.ts"
+          ./bazel-bin/oxc_dts_emit "${RUNNER_TEMP}/smoke.ts:${RUNNER_TEMP}/smoke.d.ts"
+          cat "${RUNNER_TEMP}/smoke.d.ts"
+          grep -q 'export declare const greeting: string;' "${RUNNER_TEMP}/smoke.d.ts"
       - name: store binary
         uses: actions/upload-artifact@v7.0.2
         with:
@@ -54,8 +65,6 @@ jobs:
           tar -czvf artifacts/oxc_dts_emit_linux_x86.tar.gz -C artifacts/oxc_dts_emit_linux_x86 oxc_dts_emit
           chmod +x artifacts/oxc_dts_emit_macos_arm64/oxc_dts_emit
           tar -czvf artifacts/oxc_dts_emit_macos_arm64.tar.gz -C artifacts/oxc_dts_emit_macos_arm64 oxc_dts_emit
-          chmod +x artifacts/oxc_dts_emit_macos_x86/oxc_dts_emit
-          tar -czvf artifacts/oxc_dts_emit_macos_x86.tar.gz -C artifacts/oxc_dts_emit_macos_x86 oxc_dts_emit
       - name: Generate sha for artifacts
         run: |
           echo "The \`oxc_dts_emit\` binaries for tag \`${{ github.ref_name }}\` were built from ${{ github.sha }}." > artifacts/body.txt
@@ -65,7 +74,6 @@ jobs:
           sha256sum artifacts/oxc_dts_emit_linux_arm64.tar.gz >> artifacts/body.txt
           sha256sum artifacts/oxc_dts_emit_linux_x86.tar.gz >> artifacts/body.txt
           sha256sum artifacts/oxc_dts_emit_macos_arm64.tar.gz >> artifacts/body.txt
-          sha256sum artifacts/oxc_dts_emit_macos_x86.tar.gz >> artifacts/body.txt
           echo "\`\`\`" >> artifacts/body.txt
       - name: Release
         uses: softprops/action-gh-release@v3.1.0
@@ -79,4 +87,3 @@ jobs:
             artifacts/oxc_dts_emit_linux_arm64.tar.gz
             artifacts/oxc_dts_emit_linux_x86.tar.gz
             artifacts/oxc_dts_emit_macos_arm64.tar.gz
-            artifacts/oxc_dts_emit_macos_x86.tar.gz

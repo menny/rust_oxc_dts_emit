@@ -25,7 +25,15 @@ jobs:
       - name: build
         run: bazel build --lockfile_mode=error //...
       - name: build release
-        run: bazel build --config opt //:oxc_dts_emit
+        run: bazel build --config opt --platforms=//:linux_x86_64_musl //:oxc_dts_emit
+      - name: smoke test release binary
+        run: |
+          file bazel-bin/oxc_dts_emit
+          ! ldd bazel-bin/oxc_dts_emit | grep -q 'libc\.so'
+          printf 'export const greeting: string = "hello";\n' > "${RUNNER_TEMP}/smoke.ts"
+          ./bazel-bin/oxc_dts_emit "${RUNNER_TEMP}/smoke.ts:${RUNNER_TEMP}/smoke.d.ts"
+          cat "${RUNNER_TEMP}/smoke.d.ts"
+          grep -q 'export declare const greeting: string;' "${RUNNER_TEMP}/smoke.d.ts"
       - name: formatting
         run: bazel run //tools:format.check
       - name: test
